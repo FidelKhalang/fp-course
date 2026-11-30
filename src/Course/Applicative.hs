@@ -48,7 +48,7 @@ instance Applicative ExactlyOne where
   pure ::
     a
     -> ExactlyOne a
-  pure  = ExactlyOne 
+  pure  = ExactlyOne
 
   (<*>) ::
     ExactlyOne (a -> b)
@@ -67,14 +67,14 @@ instance Applicative List where
     a
     -> List a
   pure x = x:.Nil
-    
+
   (<*>) ::
     List (a -> b)
     -> List a
     -> List b
   (<*>) Nil _ = Nil
   (<*>) (func1 :. functail) lst = (func1 <$>  lst) ++ (functail <*> lst)
-    
+
 
 -- | Insert into an Optional.
 --
@@ -92,14 +92,15 @@ instance Applicative Optional where
   pure ::
     a
     -> Optional a
-  pure =
-    error "todo: Course.Applicative pure#instance Optional"
+  pure  = Full
+
   (<*>) ::
     Optional (a -> b)
     -> Optional a
     -> Optional b
-  (<*>) =
-    error "todo: Course.Apply (<*>)#instance Optional"
+  (<*>) _ Empty              = Empty
+  (<*>) Empty _              = Empty
+  (<*>) (Full func) (Full x) = Full (func x)
 
 -- | Insert into a constant function.
 --
@@ -123,14 +124,13 @@ instance Applicative ((->) t) where
   pure ::
     a
     -> ((->) t a)
-  pure =
-    error "todo: Course.Applicative pure#((->) t)"
+  pure  x = \_ -> x
+
   (<*>) ::
     ((->) t (a -> b))
     -> ((->) t a)
     -> ((->) t b)
-  (<*>) =
-    error "todo: Course.Apply (<*>)#instance ((->) t)"
+  (<*>) f g r = f r (g r)
 
 
 -- | Apply a binary function in the environment.
@@ -158,8 +158,7 @@ lift2 ::
   -> k a
   -> k b
   -> k c
-lift2 =
-  error "todo: Course.Applicative#lift2"
+lift2 func arg1 arg2 = pure func <*> arg1 <*> arg2
 
 -- | Apply a ternary function in the environment.
 -- /can be written using `lift2` and `(<*>)`./
@@ -191,8 +190,7 @@ lift3 ::
   -> k b
   -> k c
   -> k d
-lift3 =
-  error "todo: Course.Applicative#lift3"
+lift3 func arg1 arg2 arg3 = lift2 func arg1 arg2 <*> arg3
 
 -- | Apply a quaternary function in the environment.
 -- /can be written using `lift3` and `(<*>)`./
@@ -225,16 +223,14 @@ lift4 ::
   -> k c
   -> k d
   -> k e
-lift4 =
-  error "todo: Course.Applicative#lift4"
+lift4 func arg1 arg2 arg3 arg4 = lift3 func arg1 arg2 arg3 <*> arg4
 
 -- | Apply a nullary function in the environment.
 lift0 ::
   Applicative k =>
   a
   -> k a
-lift0 =
-  error "todo: Course.Applicative#lift0"
+lift0 = pure
 
 -- | Apply a unary function in the environment.
 -- /can be written using `lift0` and `(<*>)`./
@@ -252,8 +248,7 @@ lift1 ::
   (a -> b)
   -> k a
   -> k b
-lift1 =
-  error "todo: Course.Applicative#lift1"
+lift1 func arg1 = pure func <*> arg1
 
 -- | Apply, discarding the value of the first argument.
 -- Pronounced, right apply.
@@ -278,8 +273,7 @@ lift1 =
   k a
   -> k b
   -> k b
-(*>) =
-  error "todo: Course.Applicative#(*>)"
+(*>) lft rgt = (id <$ lft) <*> rgt
 
 -- | Apply, discarding the value of the second argument.
 -- Pronounced, left apply.
@@ -304,8 +298,7 @@ lift1 =
   k b
   -> k a
   -> k b
-(<*) =
-  error "todo: Course.Applicative#(<*)"
+(<*)  = lift2 const
 
 -- | Sequences a list of structures to a structure of list.
 --
@@ -327,8 +320,7 @@ sequence ::
   Applicative k =>
   List (k a)
   -> k (List a)
-sequence =
-  error "todo: Course.Applicative#sequence"
+sequence lst = _hole
 
 -- | Replicate an effect a given number of times.
 --
