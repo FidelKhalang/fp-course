@@ -80,8 +80,7 @@ headOr ::
   a
   -> List a
   -> a
-headOr def Nil     = def
-headOr _ (h:._) = h
+headOr  = foldRight const
 
 -- | The product of the elements of a list.
 --
