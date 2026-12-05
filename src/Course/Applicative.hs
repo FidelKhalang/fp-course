@@ -321,15 +321,7 @@ sequence ::
   Applicative k =>
   List (k a)
   -> k (List a)
-sequence = undefined
-
-sequenceExactlyOne :: List (ExactlyOne a) -> ExactlyOne (List a)
-sequenceExactlyOne lst = ExactlyOne (runExactlyOne <$> lst)
-
-sequenceList :: List (List a) -> List (List a)
-sequenceList = undefined
-
-
+sequence = foldRight (lift2 (:.)) (pure Nil)
 
 
 -- | Replicate an effect a given number of times.
@@ -355,7 +347,7 @@ replicateA ::
   Int
   -> k a
   -> k (List a)
-replicateA int effect = undefined
+replicateA int effect = sequence (replicate int effect)
 
 -- | Filter a list with a predicate that produces an effect.
 --
@@ -382,8 +374,9 @@ filtering ::
   (a -> k Bool)
   -> List a
   -> k (List a)
-filtering =
-  error "todo: Course.Applicative#filtering"
+filtering func  = foldRight (\x acc -> lift2 (\keep rest -> if keep then x :. rest else rest) (func x) acc) (pure Nil) 
+
+
 
 -----------------------
 -- SUPPORT LIBRARIES --
