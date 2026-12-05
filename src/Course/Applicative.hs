@@ -11,6 +11,7 @@ import Course.Functor
 import Course.List
 import Course.Optional
 import qualified Prelude as P(fmap, pure, (>>=))
+import Course.Core (undefined)
 
 -- | All instances of the `Applicative` type-class must satisfy four laws.
 -- These laws are not checked by the compiler. These laws are given as:
@@ -320,7 +321,16 @@ sequence ::
   Applicative k =>
   List (k a)
   -> k (List a)
-sequence lst = _hole
+sequence = undefined
+
+sequenceExactlyOne :: List (ExactlyOne a) -> ExactlyOne (List a)
+sequenceExactlyOne lst = ExactlyOne (runExactlyOne <$> lst)
+
+sequenceList :: List (List a) -> List (List a)
+sequenceList = undefined
+
+
+
 
 -- | Replicate an effect a given number of times.
 --
@@ -345,8 +355,7 @@ replicateA ::
   Int
   -> k a
   -> k (List a)
-replicateA =
-  error "todo: Course.Applicative#replicateA"
+replicateA int effect = undefined
 
 -- | Filter a list with a predicate that produces an effect.
 --
